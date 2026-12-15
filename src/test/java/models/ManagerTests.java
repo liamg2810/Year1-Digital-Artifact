@@ -15,7 +15,7 @@ public class ManagerTests {
     @Test
     @DisplayName("Managers full name is displayed correctly")
     public void managerNameDisplayedCorrectly() {
-        var manager = new Manager(123, "John", "Doe");
+        var manager = new Manager(1, 123, "John", "Doe");
 
         assertEquals("John Doe", manager.getFullName());
     }
@@ -23,7 +23,7 @@ public class ManagerTests {
     @Test
     @DisplayName("Manager can not be added to client that does not exist")
     public void managerNotAddedToInexistentClient() {
-        var manager = new Manager(123, "John", "Doe");
+        var manager = new Manager(1, 123, "John", "Doe");
 
         assertThrows(IllegalArgumentException.class, () -> {
             Context.Managers.add(manager);

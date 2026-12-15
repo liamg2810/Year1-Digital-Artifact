@@ -1,4 +1,23 @@
 package liam.mmu.data.models;
 
 public class Clinician {
+    private int _clinicianId;
+    private int _clinicId;
+    private String _firstName;
+    private String _lastName;
+
+    public Clinician(int _clinicianId, int _clinicId, String _firstName, String _lastName) {
+        this._clinicianId = _clinicianId;
+        this._clinicId = _clinicId;
+        this._firstName = _firstName;
+        this._lastName = _lastName;
+    }
+
+    public String getFullName() {
+        return "%s %s".formatted(_firstName, _lastName);
+    }
+
+    public int get_clinicianId() {
+        return _clinicianId;
+    }
 }

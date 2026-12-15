@@ -6,7 +6,7 @@ import liam.mmu.data.models.Manager;
 
 import java.util.List;
 
-public class ManagerSet extends DbSet<Manager, String> {
+public class ManagerSet extends DbSet<Manager, Integer> {
     @Override
     public void add(Manager entity) {
         if (findById(entity.get_managerId()) != null)
@@ -24,9 +24,9 @@ public class ManagerSet extends DbSet<Manager, String> {
     }
 
     @Override
-    public Manager findById(String s) {
+    public Manager findById(Integer id) {
         for (Manager manager : objects) {
-            if (manager.get_managerId().equals(s))
+            if (manager.get_managerId() == id)
                 return manager;
         }
 
@@ -34,7 +34,7 @@ public class ManagerSet extends DbSet<Manager, String> {
     }
 
     @Override
-    public void remove(String s) {
-        objects.removeIf(m -> m.get_managerId().equals(s));
+    public void remove(Integer id) {
+        objects.removeIf(m -> m.get_managerId() == id);
     }
 }
