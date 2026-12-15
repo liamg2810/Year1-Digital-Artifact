@@ -101,4 +101,34 @@ public final class InputHelper {
             }
         }
     }
+
+    /**
+     * Reads a {@link LocalDateTime} in {@code YYYY-MM-DD HH:mm} format, or returns {@code null} if {@code 0} is entered.
+     */
+    public static LocalDateTime readDateTimeOrCancel() {
+        while (true) {
+            String line = scanner.nextLine().trim();
+            if ("0".equals(line)) {
+                return null;
+            }
+            try {
+                return LocalDateTime.parse(line, DATE_TIME_FORMATTER);
+            } catch (DateTimeParseException ex) {
+                System.out.println("Please enter a valid date and time (YYYY-MM-DD HH:mm), or 0 to cancel.");
+            }
+        }
+    }
+
+    /**
+     * Reads a positive integer or {@code 0} to cancel, re-prompting on negative or non-integer input.
+     */
+    public static int readPositiveIntOrCancel() {
+        while (true) {
+            int value = readInt();
+            if (value >= 0) {
+                return value;
+            }
+            System.out.println("Please enter a positive integer, or 0 to cancel.");
+        }
+    }
 }

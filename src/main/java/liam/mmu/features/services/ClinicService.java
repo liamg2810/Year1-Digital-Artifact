@@ -35,10 +35,12 @@ public final class ClinicService {
 
     public static Clinic updateInteractive() {
         return ServiceHelper.executeInteractive(() -> {
-            System.out.println("Enter clinic ID to update:");
-            int id = InputHelper.readInt();
+            Clinic existing = ServiceHelper.promptExistingEntity(Context.clinics, "clinic ID to update");
+            if (existing == null) {
+                return null;
+            }
             System.out.println("Enter new clinic location:");
-            return update(id, InputHelper.readNonBlankString());
+            return update(existing.getClinicId(), InputHelper.readNonBlankString());
         });
     }
 }

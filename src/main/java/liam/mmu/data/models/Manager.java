@@ -1,6 +1,9 @@
 package liam.mmu.data.models;
 
+import liam.mmu.data.Context;
+import liam.mmu.data.FormatHelper;
 import liam.mmu.data.ValidationHelper;
+import liam.mmu.data.models.Client;
 
 /**
  * Represents a manager belonging to a {@link Client}.
@@ -61,6 +64,8 @@ public class Manager {
 
     @Override
     public String toString() {
-        return "Manager{id=%d, clientId=%d, name='%s'}".formatted(managerId, clientId, getFullName());
+        String clientRef = FormatHelper.formatReference(
+                "Client", clientId, Context.clients, Client::getCompanyName);
+        return "Manager #%d | %s | %s".formatted(managerId, getFullName(), clientRef);
     }
 }

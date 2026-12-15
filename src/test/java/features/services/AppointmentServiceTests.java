@@ -160,6 +160,83 @@ public class AppointmentServiceTests {
         assertEquals(AppointmentStatus.CANCELLED, cancelled.getStatus());
     }
 
+    @Test
+    @DisplayName("TC-004: bookInteractive handles overlapping slot and prompts re-entry until non-conflicting or 0")
+    public void interactiveBookRetriesOnOverlapConflict() {
+        AppointmentService.book(
+                clinicianA.getClinicianId(),
+                at(2026, 12, 20, 10, 0),
+                patientA.getPatientId(),
+                Duration.ofMinutes(30));
+
+        // First attempts overlapping 10:15 (clinician conflict), then valid 11:00
+        InputHelper.setScanner(new Scanner(
+                clinicianA.getClinicianId() + "\n" +
+                patientB.getPatientId() + "\n" +
+                "2026-12-20 10:15\n" +
+                "30\n" +
+                "2026-12-20 11:00\n" +
+                "30\n"));
+
+        Appointment booked = AppointmentService.bookInteractive();
+
+        assertNotNull(booked);
+        assertEquals(at(2026, 12, 20, 11, 0), booked.getDate());
+        assertEquals(2, Context.appointments.getAll().size());
+    }
+
+    @Test
+    @DisplayName("TC-004: bookInteractive can cancel with 0 after an overlap conflict")
+    public void interactiveBookCanCancelAfterConflict() {
+        AppointmentService.book(
+                clinicianA.getClinicianId(),
+                at(2026, 12, 20, 10, 0),
+                patientA.getPatientId(),
+                Duration.ofMinutes(30));
+
+        InputHelper.setScanner(new Scanner(
+                clinicianA.getClinicianId() + "\n" +
+                patientB.getPatientId() + "\n" +
+                "2026-12-20 10:10\n" +
+                "30\n" +
+                "0\n"));
+
+        Appointment booked = AppointmentService.bookInteractive();
+
+        assertNull(booked);
+        assertEquals(1, Context.appointments.getAll().size());
+    }
+
+    @Test
+    @DisplayName("TC-008: rescheduleInteractive handles conflicting time and prompts re-entry until valid")
+    public void interactiveRescheduleRetriesOnConflict() {
+        Appointment a1 = AppointmentService.book(
+                clinicianA.getClinicianId(),
+                at(2026, 12, 20, 9, 0),
+                patientA.getPatientId(),
+                Duration.ofMinutes(30));
+        AppointmentService.book(
+                clinicianA.getClinicianId(),
+                at(2026, 12, 20, 10, 0),
+                patientB.getPatientId(),
+                Duration.ofMinutes(30));
+
+        // First tries conflicting 10:15, then valid 11:30
+        InputHelper.setScanner(new Scanner(
+                a1.getAppointmentId() + "\n" +
+                clinicianA.getClinicianId() + "\n" +
+                "2026-12-20 10:15\n" +
+                "30\n" +
+                "2026-12-20 11:30\n" +
+                "45\n"));
+
+        Appointment rescheduled = AppointmentService.rescheduleInteractive();
+
+        assertNotNull(rescheduled);
+        assertEquals(at(2026, 12, 20, 11, 30), rescheduled.getDate());
+        assertEquals(Duration.ofMinutes(45), rescheduled.getDuration());
+    }
+
     @AfterEach
     void tearDown() {
         InputHelper.resetScanner();

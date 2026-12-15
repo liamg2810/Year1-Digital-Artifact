@@ -124,6 +124,37 @@ public class EntityServicesTests {
         assertEquals("South Care", updated.getCompanyName());
     }
 
+    @Test
+    @DisplayName("TC-009: PatientService.createInteractive prompts re-entry when manager ID does not exist")
+    public void interactivePatientCreationRetriesInvalidManagerId() {
+        Client client = ClientService.create("Acme");
+        Manager manager = ManagerService.create(client.getClientId(), "John", "Doe");
+
+        InputHelper.setScanner(new Scanner(
+                "999\n" +
+                manager.getManagerId() + "\n" +
+                "Jane\n" +
+                "Smith\n"));
+
+        Patient created = PatientService.createInteractive();
+
+        assertNotNull(created);
+        assertEquals(manager.getManagerId(), created.getManagerId());
+        assertEquals("Jane Smith", created.getFullName());
+        assertEquals(1, Context.patients.getAll().size());
+    }
+
+    @Test
+    @DisplayName("TC-009: PatientService.createInteractive allows cancelling with 0 when manager ID is invalid")
+    public void interactivePatientCreationAllowsCancelWithZero() {
+        InputHelper.setScanner(new Scanner("999\n0\n"));
+
+        Patient created = PatientService.createInteractive();
+
+        assertNull(created);
+        assertTrue(Context.patients.getAll().isEmpty());
+    }
+
     @AfterEach
     void tearDown() {
         InputHelper.resetScanner();

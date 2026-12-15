@@ -3,6 +3,8 @@ package liam.mmu.features.services;
 import liam.mmu.data.Context;
 import liam.mmu.data.models.Appointment;
 import liam.mmu.data.models.AppointmentStatus;
+import liam.mmu.data.models.Clinician;
+import liam.mmu.data.models.Patient;
 import liam.mmu.data.sets.AppointmentSet;
 import liam.mmu.features.helpers.InputHelper;
 
@@ -13,6 +15,7 @@ import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
+import java.util.function.BiFunction;
 import java.util.function.Predicate;
 
 /**
@@ -81,36 +84,50 @@ public final class AppointmentService {
 
     public static Appointment bookInteractive() {
         return ServiceHelper.executeInteractive(() -> {
-            System.out.println("Enter clinician ID:");
-            int clinicianId = InputHelper.readInt();
-            System.out.println("Enter patient ID:");
-            int patientId = InputHelper.readInt();
-            System.out.println("Enter appointment date and time (YYYY-MM-DD HH:mm):");
-            Date date = toDate(InputHelper.readDateTime());
-            System.out.println("Enter duration in minutes:");
-            Duration duration = Duration.ofMinutes(InputHelper.readPositiveInt());
-            return book(clinicianId, date, patientId, duration);
+            Clinician clinician = ServiceHelper.promptExistingEntity(Context.clinicians, "clinician ID");
+            if (clinician == null) {
+                return null;
+            }
+            Patient patient = ServiceHelper.promptExistingEntity(Context.patients, "patient ID");
+            if (patient == null) {
+                return null;
+            }
+            return promptSlotAndExecute("book", (date, duration) ->
+                    book(clinician.getClinicianId(), date, patient.getPatientId(), duration));
         });
     }
 
     public static Appointment rescheduleInteractive() {
         return ServiceHelper.executeInteractive(() -> {
-            System.out.println("Enter appointment ID to reschedule:");
-            int appointmentId = InputHelper.readInt();
-            System.out.println("Enter clinician ID:");
-            int clinicianId = InputHelper.readInt();
-            System.out.println("Enter new date and time (YYYY-MM-DD HH:mm):");
-            Date date = toDate(InputHelper.readDateTime());
-            System.out.println("Enter new duration in minutes:");
-            Duration duration = Duration.ofMinutes(InputHelper.readPositiveInt());
-            return reschedule(appointmentId, clinicianId, date, duration);
+            Appointment existing = ServiceHelper.promptExistingEntity(Context.appointments, "appointment ID to reschedule");
+            if (existing == null) {
+                return null;
+            }
+            if (existing.getStatus() == AppointmentStatus.CANCELLED) {
+                System.out.println("Appointment #" + existing.getAppointmentId()
+                        + " is already cancelled and cannot be rescheduled.");
+                return null;
+            }
+            Clinician clinician = ServiceHelper.promptExistingEntity(Context.clinicians, "clinician ID");
+            if (clinician == null) {
+                return null;
+            }
+            return promptSlotAndExecute("reschedule", (date, duration) ->
+                    reschedule(existing.getAppointmentId(), clinician.getClinicianId(), date, duration));
         });
     }
 
     public static Appointment cancelInteractive() {
         return ServiceHelper.executeInteractive(() -> {
-            System.out.println("Enter appointment ID to cancel:");
-            return cancel(InputHelper.readInt());
+            Appointment existing = ServiceHelper.promptExistingEntity(Context.appointments, "appointment ID to cancel");
+            if (existing == null) {
+                return null;
+            }
+            if (existing.getStatus() == AppointmentStatus.CANCELLED) {
+                System.out.println("Appointment #" + existing.getAppointmentId() + " is already cancelled.");
+                return null;
+            }
+            return cancel(existing.getAppointmentId());
         });
     }
 
@@ -137,6 +154,31 @@ public final class AppointmentService {
                     return getScheduleForDate(InputHelper.readLocalDate());
                 default:
                     System.out.println("Please enter a valid option.");
+            }
+        }
+    }
+
+    private static Appointment promptSlotAndExecute(
+            String actionLabel,
+            BiFunction<Date, Duration, Appointment> action) {
+        while (true) {
+            System.out.println("Enter appointment date and time (YYYY-MM-DD HH:mm) or 0 to cancel:");
+            LocalDateTime dateTime = InputHelper.readDateTimeOrCancel();
+            if (dateTime == null) {
+                System.out.println("Cancelled.");
+                return null;
+            }
+            System.out.println("Enter duration in minutes (or 0 to cancel):");
+            int minutes = InputHelper.readPositiveIntOrCancel();
+            if (minutes == 0) {
+                System.out.println("Cancelled.");
+                return null;
+            }
+            try {
+                return action.apply(toDate(dateTime), Duration.ofMinutes(minutes));
+            } catch (IllegalArgumentException ex) {
+                System.out.println("Could not " + actionLabel + " appointment: " + ex.getMessage());
+                System.out.println("Please enter a non-conflicting time and duration, or 0 to cancel.");
             }
         }
     }

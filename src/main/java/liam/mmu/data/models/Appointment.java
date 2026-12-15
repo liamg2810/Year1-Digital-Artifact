@@ -1,5 +1,8 @@
 package liam.mmu.data.models;
 
+import liam.mmu.data.Context;
+import liam.mmu.data.FormatHelper;
+
 import java.time.Duration;
 import java.util.Date;
 
@@ -87,7 +90,16 @@ public class Appointment {
 
     @Override
     public String toString() {
-        return "Appointment{id=%d, clinicianId=%d, patientId=%d, date=%s, duration=%s, status=%s}"
-                .formatted(appointmentId, clinicianId, patientId, date, duration, status);
+        String clinicianRef = FormatHelper.formatReference(
+                "Clinician", clinicianId, Context.clinicians, Clinician::getFullName);
+        String patientRef = FormatHelper.formatReference(
+                "Patient", patientId, Context.patients, Patient::getFullName);
+        return "Appointment #%d | %s (%s) | Status: %s | %s | %s".formatted(
+                appointmentId,
+                FormatHelper.formatDateTime(date),
+                FormatHelper.formatDuration(duration),
+                status,
+                clinicianRef,
+                patientRef);
     }
 }

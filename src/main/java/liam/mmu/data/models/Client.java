@@ -37,6 +37,6 @@ public class Client {
 
     @Override
     public String toString() {
-        return "Client{id=%d, companyName='%s'}".formatted(clientId, companyName);
+        return "Client #%d | %s".formatted(clientId, companyName);
     }
 }

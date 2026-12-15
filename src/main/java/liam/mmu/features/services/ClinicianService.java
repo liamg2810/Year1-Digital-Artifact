@@ -2,6 +2,7 @@ package liam.mmu.features.services;
 
 import liam.mmu.data.Context;
 import liam.mmu.data.ValidationHelper;
+import liam.mmu.data.models.Clinic;
 import liam.mmu.data.models.Clinician;
 import liam.mmu.features.helpers.InputHelper;
 
@@ -33,27 +34,33 @@ public final class ClinicianService {
 
     public static Clinician createInteractive() {
         return ServiceHelper.executeInteractive(() -> {
-            System.out.println("Enter clinic ID:");
-            int clinicId = InputHelper.readInt();
+            Clinic clinic = ServiceHelper.promptExistingEntity(Context.clinics, "clinic ID");
+            if (clinic == null) {
+                return null;
+            }
             System.out.println("Enter first name:");
             String firstName = InputHelper.readNonBlankString();
             System.out.println("Enter last name:");
             String lastName = InputHelper.readNonBlankString();
-            return create(clinicId, firstName, lastName);
+            return create(clinic.getClinicId(), firstName, lastName);
         });
     }
 
     public static Clinician updateInteractive() {
         return ServiceHelper.executeInteractive(() -> {
-            System.out.println("Enter clinician ID to update:");
-            int clinicianId = InputHelper.readInt();
-            System.out.println("Enter new clinic ID:");
-            int clinicId = InputHelper.readInt();
+            Clinician existing = ServiceHelper.promptExistingEntity(Context.clinicians, "clinician ID to update");
+            if (existing == null) {
+                return null;
+            }
+            Clinic clinic = ServiceHelper.promptExistingEntity(Context.clinics, "new clinic ID");
+            if (clinic == null) {
+                return null;
+            }
             System.out.println("Enter new first name:");
             String firstName = InputHelper.readNonBlankString();
             System.out.println("Enter new last name:");
             String lastName = InputHelper.readNonBlankString();
-            return update(clinicianId, clinicId, firstName, lastName);
+            return update(existing.getClinicianId(), clinic.getClinicId(), firstName, lastName);
         });
     }
 }

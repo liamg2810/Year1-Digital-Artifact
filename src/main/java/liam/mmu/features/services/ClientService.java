@@ -35,10 +35,12 @@ public final class ClientService {
 
     public static Client updateInteractive() {
         return ServiceHelper.executeInteractive(() -> {
-            System.out.println("Enter client ID to update:");
-            int id = InputHelper.readInt();
+            Client existing = ServiceHelper.promptExistingEntity(Context.clients, "client ID to update");
+            if (existing == null) {
+                return null;
+            }
             System.out.println("Enter new company name:");
-            return update(id, InputHelper.readNonBlankString());
+            return update(existing.getClientId(), InputHelper.readNonBlankString());
         });
     }
 }

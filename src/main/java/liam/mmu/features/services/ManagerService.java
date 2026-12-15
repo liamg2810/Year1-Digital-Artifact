@@ -2,6 +2,7 @@ package liam.mmu.features.services;
 
 import liam.mmu.data.Context;
 import liam.mmu.data.ValidationHelper;
+import liam.mmu.data.models.Client;
 import liam.mmu.data.models.Manager;
 import liam.mmu.features.helpers.InputHelper;
 
@@ -33,27 +34,33 @@ public final class ManagerService {
 
     public static Manager createInteractive() {
         return ServiceHelper.executeInteractive(() -> {
-            System.out.println("Enter client ID:");
-            int clientId = InputHelper.readInt();
+            Client client = ServiceHelper.promptExistingEntity(Context.clients, "client ID");
+            if (client == null) {
+                return null;
+            }
             System.out.println("Enter first name:");
             String firstName = InputHelper.readNonBlankString();
             System.out.println("Enter last name:");
             String lastName = InputHelper.readNonBlankString();
-            return create(clientId, firstName, lastName);
+            return create(client.getClientId(), firstName, lastName);
         });
     }
 
     public static Manager updateInteractive() {
         return ServiceHelper.executeInteractive(() -> {
-            System.out.println("Enter manager ID to update:");
-            int managerId = InputHelper.readInt();
-            System.out.println("Enter new client ID:");
-            int clientId = InputHelper.readInt();
+            Manager existing = ServiceHelper.promptExistingEntity(Context.managers, "manager ID to update");
+            if (existing == null) {
+                return null;
+            }
+            Client client = ServiceHelper.promptExistingEntity(Context.clients, "new client ID");
+            if (client == null) {
+                return null;
+            }
             System.out.println("Enter new first name:");
             String firstName = InputHelper.readNonBlankString();
             System.out.println("Enter new last name:");
             String lastName = InputHelper.readNonBlankString();
-            return update(managerId, clientId, firstName, lastName);
+            return update(existing.getManagerId(), client.getClientId(), firstName, lastName);
         });
     }
 }

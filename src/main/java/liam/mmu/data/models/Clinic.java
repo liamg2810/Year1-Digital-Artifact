@@ -37,6 +37,6 @@ public class Clinic {
 
     @Override
     public String toString() {
-        return "Clinic{id=%d, location='%s'}".formatted(clinicId, location);
+        return "Clinic #%d | %s".formatted(clinicId, location);
     }
 }

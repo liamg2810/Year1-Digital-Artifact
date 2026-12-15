@@ -1,5 +1,7 @@
 package liam.mmu.data.models;
 
+import liam.mmu.data.Context;
+import liam.mmu.data.FormatHelper;
 import liam.mmu.data.ValidationHelper;
 
 /**
@@ -61,6 +63,8 @@ public class Clinician {
 
     @Override
     public String toString() {
-        return "Clinician{id=%d, clinicId=%d, name='%s'}".formatted(clinicianId, clinicId, getFullName());
+        String clinicRef = FormatHelper.formatReference(
+                "Clinic", clinicId, Context.clinics, Clinic::getLocation);
+        return "Clinician #%d | %s | %s".formatted(clinicianId, getFullName(), clinicRef);
     }
 }

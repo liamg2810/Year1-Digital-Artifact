@@ -63,6 +63,26 @@ public class InputHelperTests {
         assertEquals(30, result);
     }
 
+    @Test
+    @DisplayName("readDateTimeOrCancel returns null on 0 and parses valid date-time")
+    public void readDateTimeOrCancelWorks() {
+        InputHelper.setScanner(new Scanner("0\n"));
+        assertNull(InputHelper.readDateTimeOrCancel());
+
+        InputHelper.setScanner(new Scanner("invalid\n2026-12-21 09:15\n"));
+        assertEquals(LocalDateTime.of(2026, 12, 21, 9, 15), InputHelper.readDateTimeOrCancel());
+    }
+
+    @Test
+    @DisplayName("readPositiveIntOrCancel returns 0 on cancel and rejects negatives")
+    public void readPositiveIntOrCancelWorks() {
+        InputHelper.setScanner(new Scanner("-3\nabc\n0\n"));
+        assertEquals(0, InputHelper.readPositiveIntOrCancel());
+
+        InputHelper.setScanner(new Scanner("-1\n25\n"));
+        assertEquals(25, InputHelper.readPositiveIntOrCancel());
+    }
+
     @AfterEach
     void tearDown() {
         InputHelper.resetScanner();
