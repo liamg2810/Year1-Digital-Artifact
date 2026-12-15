@@ -18,9 +18,7 @@ public class ClientTests {
 
         Context.Clients.add(client);
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            Context.Clients.add(client);
-        });
+        assertThrows(IllegalArgumentException.class, () -> Context.Clients.add(client));
     }
 
     @Test

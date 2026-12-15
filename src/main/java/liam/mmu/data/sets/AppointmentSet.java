@@ -4,7 +4,6 @@ import liam.mmu.data.Context;
 import liam.mmu.data.DbSet;
 import liam.mmu.data.models.Appointment;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 public class AppointmentSet extends DbSet<Appointment, Integer> {

@@ -25,9 +25,7 @@ public class ManagerTests {
     public void managerNotAddedToInexistentClient() {
         var manager = new Manager(1, 123, "John", "Doe");
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            Context.Managers.add(manager);
-        });
+        assertThrows(IllegalArgumentException.class, () -> Context.Managers.add(manager));
     }
 
     @Test

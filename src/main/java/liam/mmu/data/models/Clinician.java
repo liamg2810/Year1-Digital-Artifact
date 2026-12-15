@@ -1,10 +1,10 @@
 package liam.mmu.data.models;
 
 public class Clinician {
-    private int _clinicianId;
-    private int _clinicId;
-    private String _firstName;
-    private String _lastName;
+    private final int _clinicianId;
+    private final int _clinicId;
+    private final String _firstName;
+    private final String _lastName;
 
     public Clinician(int _clinicianId, int _clinicId, String _firstName, String _lastName) {
         this._clinicianId = _clinicianId;
