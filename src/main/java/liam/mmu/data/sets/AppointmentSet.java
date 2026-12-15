@@ -48,6 +48,8 @@ public class AppointmentSet extends DbSet<Appointment, Integer> {
 
     private boolean isOverlappingDateForClinician(Appointment entity) {
         var instant = entity.get_date().toInstant();
+        // Convert to instant then add duration to get end time
+        var newEndDate = entity.get_date().toInstant().plus(entity.get_duration());
 
         for (Appointment appointment : objects) {
             // Skip appointments not assigned to our clinician
@@ -57,7 +59,16 @@ public class AppointmentSet extends DbSet<Appointment, Integer> {
             // Convert to instant then add duration to get end time
             var endDate = appointment.get_date().toInstant().plus(appointment.get_duration());
 
+            if (instant.equals(appointment.get_date().toInstant()))
+                return true;
+
+            if (newEndDate.equals(endDate))
+                return true;
+
             if (instant.isBefore(endDate) && instant.isAfter(appointment.get_date().toInstant()))
+                return true;
+
+            if (newEndDate.isBefore(endDate) && newEndDate.isAfter(appointment.get_date().toInstant()))
                 return true;
         }
 

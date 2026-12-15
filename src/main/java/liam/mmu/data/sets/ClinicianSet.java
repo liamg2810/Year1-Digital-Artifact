@@ -1,5 +1,6 @@
 package liam.mmu.data.sets;
 
+import liam.mmu.data.Context;
 import liam.mmu.data.DbSet;
 import liam.mmu.data.models.Clinician;
 
@@ -25,6 +26,9 @@ public class ClinicianSet extends DbSet<Clinician, Integer> {
     public void add(Clinician entity) {
         if (findById(entity.get_clinicianId()) != null)
             throw new IllegalArgumentException("Clinician ID already exists");
+
+        if (Context.Clinics.findById(entity.get_clinicId()) == null)
+            throw new IllegalArgumentException("Clinic ID does not exist");
 
         objects.add(entity);
     }

@@ -20,4 +20,8 @@ public class Clinician {
     public int get_clinicianId() {
         return _clinicianId;
     }
+
+    public int get_clinicId() {
+        return _clinicId;
+    }
 }
