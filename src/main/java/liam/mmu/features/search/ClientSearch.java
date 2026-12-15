@@ -4,27 +4,47 @@ import liam.mmu.data.Context;
 import liam.mmu.data.models.Client;
 import liam.mmu.features.helpers.InputHelper;
 
-public class ClientSearch {
+import java.util.List;
 
-    public static Client search() {
+/**
+ * Search operations for {@link Client} entities.
+ */
+public final class ClientSearch {
+
+    private ClientSearch() {
+    }
+
+    public static Client findById(int id) {
+        return Context.clients.findById(id);
+    }
+
+    public static List<Client> findByCompanyName(String query) {
+        return SearchHelper.filter(Context.clients,
+                client -> SearchHelper.containsIgnoreCase(client.getCompanyName(), query));
+    }
+
+    /**
+     * Runs an interactive console search menu for clients.
+     */
+    public static List<Client> search() {
         System.out.println("Searching for a client.");
-
         System.out.println("1. ID");
+        System.out.println("2. Company Name");
+        System.out.println("0. Back");
 
         while (true) {
-            var option = InputHelper.safeInteger();
-
-            if (option == 1)
-                return searchById();
-
-            System.out.println("Please enter a valid option.");
+            int option = InputHelper.readInt();
+            switch (option) {
+                case 0:
+                    return List.of();
+                case 1:
+                    return SearchHelper.promptById(Context.clients);
+                case 2:
+                    System.out.println("Please enter the company name:");
+                    return findByCompanyName(InputHelper.readNonBlankString());
+                default:
+                    System.out.println("Please enter a valid option.");
+            }
         }
     }
-
-    private static Client searchById() {
-        System.out.println("Please enter the ID:");
-
-        return Context.clients.findById(InputHelper.safeInteger());
-    }
-
 }

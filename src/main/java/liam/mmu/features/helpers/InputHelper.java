@@ -1,17 +1,74 @@
 package liam.mmu.features.helpers;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Scanner;
 
-public class InputHelper {
-    public static int safeInteger() {
-        var scanner = new Scanner(System.in);
+/**
+ * Console input helper with validation and injectable {@link Scanner} for testing.
+ */
+public final class InputHelper {
 
-        while (!scanner.hasNextInt()) {
-            System.out.println("Please enter a valid integer");
-            scanner.nextLine();
+    private static Scanner scanner = new Scanner(System.in);
+
+    private InputHelper() {
+    }
+
+    /**
+     * Replaces the input scanner (primarily for unit testing).
+     */
+    public static void setScanner(Scanner customScanner) {
+        if (customScanner == null) {
+            throw new IllegalArgumentException("Scanner must not be null");
         }
+        scanner = customScanner;
+    }
 
+    /**
+     * Restores the default {@code System.in} scanner.
+     */
+    public static void resetScanner() {
+        scanner = new Scanner(System.in);
+    }
 
-        return scanner.nextInt();
+    /**
+     * Reads a valid integer from input, re-prompting on invalid lines.
+     */
+    public static int readInt() {
+        while (true) {
+            String line = scanner.nextLine().trim();
+            try {
+                return Integer.parseInt(line);
+            } catch (NumberFormatException ex) {
+                System.out.println("Please enter a valid integer.");
+            }
+        }
+    }
+
+    /**
+     * Reads a non-blank string from input, trimming surrounding whitespace.
+     */
+    public static String readNonBlankString() {
+        while (true) {
+            String line = scanner.nextLine().trim();
+            if (!line.isEmpty()) {
+                return line;
+            }
+            System.out.println("Please enter a non-empty value.");
+        }
+    }
+
+    /**
+     * Reads a {@link LocalDate} in {@code YYYY-MM-DD} format, re-prompting on invalid input.
+     */
+    public static LocalDate readLocalDate() {
+        while (true) {
+            String line = scanner.nextLine().trim();
+            try {
+                return LocalDate.parse(line);
+            } catch (DateTimeParseException ex) {
+                System.out.println("Please enter a valid date (YYYY-MM-DD).");
+            }
+        }
     }
 }
