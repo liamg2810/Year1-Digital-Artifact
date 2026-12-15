@@ -2,6 +2,7 @@ package models;
 
 import liam.mmu.data.Context;
 import liam.mmu.data.models.Appointment;
+import liam.mmu.data.models.AppointmentStatus;
 import liam.mmu.data.models.Client;
 import liam.mmu.data.models.Clinic;
 import liam.mmu.data.models.Clinician;
@@ -53,7 +54,31 @@ public class AppointmentTests {
         Context.appointments.add(appointment);
 
         assertEquals(1, appointment.getAppointmentId());
+        assertEquals(AppointmentStatus.SCHEDULED, appointment.getStatus());
         assertSame(appointment, Context.appointments.findById(1));
+    }
+
+    @Test
+    @DisplayName("Rejects null appointment status")
+    public void nullStatusRejected() {
+        var appointment = new Appointment(clinicianId, START, patientId, Duration.ofMinutes(30));
+
+        assertThrows(IllegalArgumentException.class, () -> appointment.setStatus(null));
+    }
+
+    @Test
+    @DisplayName("Cancelled appointment frees the time slot for another booking")
+    public void cancelledAppointmentFreesSlot() {
+        var secondPatient = new Patient(managerId, "Sam", "Lee");
+        Context.patients.add(secondPatient);
+
+        var first = new Appointment(clinicianId, START, patientId, Duration.ofMinutes(30));
+        Context.appointments.add(first);
+        first.setStatus(AppointmentStatus.CANCELLED);
+
+        var replacement = new Appointment(clinicianId, START, secondPatient.getPatientId(), Duration.ofMinutes(30));
+
+        assertDoesNotThrow(() -> Context.appointments.add(replacement));
     }
 
     @Test

@@ -1,6 +1,8 @@
 package liam.mmu.features.helpers;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Scanner;
 
@@ -9,6 +11,7 @@ import java.util.Scanner;
  */
 public final class InputHelper {
 
+    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
     private static Scanner scanner = new Scanner(System.in);
 
     private InputHelper() {
@@ -46,6 +49,19 @@ public final class InputHelper {
     }
 
     /**
+     * Reads a positive integer (&gt; 0) from input, re-prompting on invalid values.
+     */
+    public static int readPositiveInt() {
+        while (true) {
+            int value = readInt();
+            if (value > 0) {
+                return value;
+            }
+            System.out.println("Please enter a positive integer.");
+        }
+    }
+
+    /**
      * Reads a non-blank string from input, trimming surrounding whitespace.
      */
     public static String readNonBlankString() {
@@ -68,6 +84,20 @@ public final class InputHelper {
                 return LocalDate.parse(line);
             } catch (DateTimeParseException ex) {
                 System.out.println("Please enter a valid date (YYYY-MM-DD).");
+            }
+        }
+    }
+
+    /**
+     * Reads a {@link LocalDateTime} in {@code YYYY-MM-DD HH:mm} format, re-prompting on invalid input.
+     */
+    public static LocalDateTime readDateTime() {
+        while (true) {
+            String line = scanner.nextLine().trim();
+            try {
+                return LocalDateTime.parse(line, DATE_TIME_FORMATTER);
+            } catch (DateTimeParseException ex) {
+                System.out.println("Please enter a valid date and time (YYYY-MM-DD HH:mm).");
             }
         }
     }

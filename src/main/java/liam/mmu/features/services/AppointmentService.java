@@ -1,0 +1,155 @@
+package liam.mmu.features.services;
+
+import liam.mmu.data.Context;
+import liam.mmu.data.models.Appointment;
+import liam.mmu.data.models.AppointmentStatus;
+import liam.mmu.data.sets.AppointmentSet;
+import liam.mmu.features.helpers.InputHelper;
+
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.List;
+import java.util.function.Predicate;
+
+/**
+ * Booking, rescheduling, cancellation, and schedule viewing operations for {@link Appointment} entities.
+ */
+public final class AppointmentService {
+
+    private AppointmentService() {
+    }
+
+    public static Appointment book(int clinicianId, Date date, int patientId, Duration duration) {
+        Appointment appointment = new Appointment(clinicianId, date, patientId, duration);
+        Context.appointments.add(appointment);
+        return appointment;
+    }
+
+    public static Appointment reschedule(int appointmentId, Date newDate, Duration newDuration) {
+        Appointment existing = ServiceHelper.requireFound(Context.appointments, appointmentId, "Appointment");
+        return reschedule(appointmentId, existing.getClinicianId(), newDate, newDuration);
+    }
+
+    public static Appointment reschedule(int appointmentId, int newClinicianId, Date newDate, Duration newDuration) {
+        Appointment existing = ServiceHelper.requireFound(Context.appointments, appointmentId, "Appointment");
+        if (existing.getStatus() == AppointmentStatus.CANCELLED) {
+            throw new IllegalStateException("Cannot reschedule a cancelled appointment");
+        }
+
+        // Validate against a candidate copy first so failed checks never leave partial edits
+        Appointment candidate = new Appointment(newClinicianId, newDate, existing.getPatientId(), newDuration);
+        candidate.setAppointmentId(existing.getAppointmentId());
+        candidate.setStatus(existing.getStatus());
+
+        ((AppointmentSet) Context.appointments).validateReferencesAndSchedule(candidate);
+
+        existing.setClinicianId(newClinicianId);
+        existing.setDate(newDate);
+        existing.setDuration(newDuration);
+        return existing;
+    }
+
+    public static Appointment cancel(int appointmentId) {
+        Appointment appointment = ServiceHelper.requireFound(Context.appointments, appointmentId, "Appointment");
+        if (appointment.getStatus() == AppointmentStatus.CANCELLED) {
+            throw new IllegalStateException("Appointment is already cancelled");
+        }
+        appointment.setStatus(AppointmentStatus.CANCELLED);
+        return appointment;
+    }
+
+    public static List<Appointment> getScheduleForClinician(int clinicianId) {
+        return scheduledMatching(appointment -> appointment.getClinicianId() == clinicianId);
+    }
+
+    public static List<Appointment> getScheduleForPatient(int patientId) {
+        return scheduledMatching(appointment -> appointment.getPatientId() == patientId);
+    }
+
+    public static List<Appointment> getScheduleForDate(LocalDate date) {
+        if (date == null) {
+            return List.of();
+        }
+        ZoneId zone = ZoneId.systemDefault();
+        return scheduledMatching(appointment ->
+                appointment.getDate().toInstant().atZone(zone).toLocalDate().equals(date));
+    }
+
+    public static Appointment bookInteractive() {
+        return ServiceHelper.executeInteractive(() -> {
+            System.out.println("Enter clinician ID:");
+            int clinicianId = InputHelper.readInt();
+            System.out.println("Enter patient ID:");
+            int patientId = InputHelper.readInt();
+            System.out.println("Enter appointment date and time (YYYY-MM-DD HH:mm):");
+            Date date = toDate(InputHelper.readDateTime());
+            System.out.println("Enter duration in minutes:");
+            Duration duration = Duration.ofMinutes(InputHelper.readPositiveInt());
+            return book(clinicianId, date, patientId, duration);
+        });
+    }
+
+    public static Appointment rescheduleInteractive() {
+        return ServiceHelper.executeInteractive(() -> {
+            System.out.println("Enter appointment ID to reschedule:");
+            int appointmentId = InputHelper.readInt();
+            System.out.println("Enter clinician ID:");
+            int clinicianId = InputHelper.readInt();
+            System.out.println("Enter new date and time (YYYY-MM-DD HH:mm):");
+            Date date = toDate(InputHelper.readDateTime());
+            System.out.println("Enter new duration in minutes:");
+            Duration duration = Duration.ofMinutes(InputHelper.readPositiveInt());
+            return reschedule(appointmentId, clinicianId, date, duration);
+        });
+    }
+
+    public static Appointment cancelInteractive() {
+        return ServiceHelper.executeInteractive(() -> {
+            System.out.println("Enter appointment ID to cancel:");
+            return cancel(InputHelper.readInt());
+        });
+    }
+
+    public static List<Appointment> viewScheduleInteractive() {
+        System.out.println("View schedule by:");
+        System.out.println("1. Clinician ID");
+        System.out.println("2. Patient ID");
+        System.out.println("3. Date (YYYY-MM-DD)");
+        System.out.println("0. Back");
+
+        while (true) {
+            int option = InputHelper.readInt();
+            switch (option) {
+                case 0:
+                    return List.of();
+                case 1:
+                    System.out.println("Please enter the clinician ID:");
+                    return getScheduleForClinician(InputHelper.readInt());
+                case 2:
+                    System.out.println("Please enter the patient ID:");
+                    return getScheduleForPatient(InputHelper.readInt());
+                case 3:
+                    System.out.println("Please enter the date (YYYY-MM-DD):");
+                    return getScheduleForDate(InputHelper.readLocalDate());
+                default:
+                    System.out.println("Please enter a valid option.");
+            }
+        }
+    }
+
+    private static List<Appointment> scheduledMatching(Predicate<Appointment> filter) {
+        return Context.appointments.getAll().stream()
+                .filter(appointment -> appointment.getStatus() == AppointmentStatus.SCHEDULED)
+                .filter(filter)
+                .sorted(Comparator.comparing(Appointment::getDate))
+                .toList();
+    }
+
+    private static Date toDate(LocalDateTime dateTime) {
+        return Date.from(dateTime.atZone(ZoneId.systemDefault()).toInstant());
+    }
+}

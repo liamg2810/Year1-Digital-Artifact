@@ -6,6 +6,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Scanner;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -40,6 +41,26 @@ public class InputHelperTests {
         LocalDate result = InputHelper.readLocalDate();
 
         assertEquals(LocalDate.of(2026, 12, 15), result);
+    }
+
+    @Test
+    @DisplayName("readDateTime skips invalid date-times and parses YYYY-MM-DD HH:mm")
+    public void readDateTimeRetriesUntilValid() {
+        InputHelper.setScanner(new Scanner("bad\n2026-12-15\n2026-12-15 14:30\n"));
+
+        LocalDateTime result = InputHelper.readDateTime();
+
+        assertEquals(LocalDateTime.of(2026, 12, 15, 14, 30), result);
+    }
+
+    @Test
+    @DisplayName("readPositiveInt skips zero, negative, and non-integer inputs")
+    public void readPositiveIntRetriesUntilValid() {
+        InputHelper.setScanner(new Scanner("0\n-5\nabc\n30\n"));
+
+        int result = InputHelper.readPositiveInt();
+
+        assertEquals(30, result);
     }
 
     @AfterEach

@@ -12,12 +12,14 @@ public class Appointment {
     private Date date;
     private int patientId;
     private Duration duration;
+    private AppointmentStatus status;
 
     public Appointment(int clinicianId, Date date, int patientId, Duration duration) {
         this.clinicianId = clinicianId;
         setDate(date);
         this.patientId = patientId;
         setDuration(duration);
+        this.status = AppointmentStatus.SCHEDULED;
     }
 
     public int getAppointmentId() {
@@ -72,9 +74,20 @@ public class Appointment {
         this.duration = duration;
     }
 
+    public AppointmentStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(AppointmentStatus status) {
+        if (status == null) {
+            throw new IllegalArgumentException("Appointment status must not be null");
+        }
+        this.status = status;
+    }
+
     @Override
     public String toString() {
-        return "Appointment{id=%d, clinicianId=%d, patientId=%d, date=%s, duration=%s}"
-                .formatted(appointmentId, clinicianId, patientId, date, duration);
+        return "Appointment{id=%d, clinicianId=%d, patientId=%d, date=%s, duration=%s, status=%s}"
+                .formatted(appointmentId, clinicianId, patientId, date, duration, status);
     }
 }

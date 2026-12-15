@@ -2,6 +2,7 @@ package liam.mmu.data.sets;
 
 import liam.mmu.data.Context;
 import liam.mmu.data.models.Appointment;
+import liam.mmu.data.models.AppointmentStatus;
 
 import java.time.Instant;
 
@@ -33,10 +34,17 @@ public class AppointmentSet extends AutoIncrementDbSet<Appointment> {
             throw new IllegalArgumentException("Patient ID not found");
         }
 
+        if (candidate.getStatus() == AppointmentStatus.CANCELLED) {
+            return;
+        }
+
         Instant newStart = candidate.getDate().toInstant();
         Instant newEnd = newStart.plus(candidate.getDuration());
 
         for (Appointment existing : objects) {
+            if (existing.getStatus() == AppointmentStatus.CANCELLED) {
+                continue;
+            }
             if (candidate.getAppointmentId() != 0 && existing.getAppointmentId() == candidate.getAppointmentId()) {
                 continue;
             }
