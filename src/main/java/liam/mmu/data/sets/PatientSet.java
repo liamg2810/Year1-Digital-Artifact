@@ -1,37 +1,31 @@
 package liam.mmu.data.sets;
 
-import liam.mmu.data.DbSet;
+import liam.mmu.data.Context;
+import liam.mmu.data.models.Appointment;
 import liam.mmu.data.models.Patient;
 
-import java.util.List;
+/**
+ * In-memory set of {@link Patient} entities.
+ */
+public class PatientSet extends AutoIncrementDbSet<Patient> {
 
-public class PatientSet extends DbSet<Patient, Integer> {
-
-    @Override
-    public List<Patient> getAll() {
-        return objects;
+    public PatientSet() {
+        super("Patient", Patient::getPatientId, Patient::setPatientId);
     }
 
     @Override
-    public Patient findById(Integer id) {
-        for (Patient patient : objects) {
-            if (patient.get_patientId() == id)
-                return patient;
+    protected void validateBeforeAdd(Patient entity) {
+        if (Context.managers.findById(entity.getManagerId()) == null) {
+            throw new IllegalArgumentException("Manager ID does not exist");
         }
-
-        return null;
     }
 
     @Override
-    public void add(Patient entity) {
-        if (findById(entity.get_patientId()) != null)
-            throw new IllegalArgumentException("Patient ID already exists.");
-
-        objects.add(entity);
-    }
-
-    @Override
-    public void remove(Integer id) {
-        objects.removeIf(p -> p.get_patientId() == id);
+    protected void validateBeforeRemove(int id) {
+        for (Appointment appointment : Context.appointments.getAll()) {
+            if (appointment.getPatientId() == id) {
+                throw new IllegalStateException("Cannot remove patient with existing appointments");
+            }
+        }
     }
 }

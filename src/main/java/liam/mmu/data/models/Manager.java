@@ -1,29 +1,66 @@
 package liam.mmu.data.models;
 
-import java.util.UUID;
+import liam.mmu.data.ValidationHelper;
 
+/**
+ * Represents a manager belonging to a {@link Client}.
+ */
 public class Manager {
-    private int _managerId;
-    private int _clientId;
-    private String _firstName;
-    private String _lastName;
+    private int managerId;
+    private int clientId;
+    private String firstName;
+    private String lastName;
 
-    public Manager(int _managerId, int _clientId, String _firstName, String _lastName) {
-        this._managerId = _managerId;
-        this._clientId = _clientId;
-        this._firstName = _firstName;
-        this._lastName = _lastName;
+    public Manager(int clientId, String firstName, String lastName) {
+        this.clientId = clientId;
+        setFirstName(firstName);
+        setLastName(lastName);
+    }
+
+    public int getManagerId() {
+        return managerId;
+    }
+
+    public void setManagerId(int managerId) {
+        if (this.managerId != 0) {
+            throw new IllegalStateException("Manager ID is already assigned");
+        }
+        if (managerId <= 0) {
+            throw new IllegalArgumentException("Manager ID must be positive");
+        }
+        this.managerId = managerId;
+    }
+
+    public int getClientId() {
+        return clientId;
+    }
+
+    public void setClientId(int clientId) {
+        this.clientId = clientId;
+    }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = ValidationHelper.requireNonBlank(firstName, "First name");
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = ValidationHelper.requireNonBlank(lastName, "Last name");
     }
 
     public String getFullName() {
-        return "%s %s".formatted(_firstName, _lastName);
+        return "%s %s".formatted(firstName, lastName);
     }
 
-    public int get_managerId() {
-        return _managerId;
-    }
-
-    public int get_clientId() {
-        return _clientId;
+    @Override
+    public String toString() {
+        return "Manager{id=%d, clientId=%d, name='%s'}".formatted(managerId, clientId, getFullName());
     }
 }

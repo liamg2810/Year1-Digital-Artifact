@@ -24,7 +24,7 @@ public class ClientSearch {
     private static Client searchById() {
         System.out.println("Please enter the ID:");
 
-        return Context.Clients.findById(InputHelper.safeInteger());
+        return Context.clients.findById(InputHelper.safeInteger());
     }
 
 }

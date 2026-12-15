@@ -3,9 +3,15 @@ package liam.mmu.data;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Base in-memory collection abstraction for domain entities.
+ *
+ * @param <T>   the entity type
+ * @param <TId> the identifier type
+ */
 public abstract class DbSet<T, TId> {
 
-    protected List<T> objects = new ArrayList<>();
+    protected final List<T> objects = new ArrayList<>();
 
     public abstract T findById(TId id);
 
@@ -13,6 +19,9 @@ public abstract class DbSet<T, TId> {
 
     public abstract void remove(TId id);
 
-    public abstract List<T> getAll();
+    public List<T> getAll() {
+        return List.copyOf(objects);
+    }
 
+    public abstract void clear();
 }

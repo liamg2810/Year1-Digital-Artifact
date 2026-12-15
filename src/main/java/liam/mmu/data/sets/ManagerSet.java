@@ -1,40 +1,31 @@
 package liam.mmu.data.sets;
 
 import liam.mmu.data.Context;
-import liam.mmu.data.DbSet;
 import liam.mmu.data.models.Manager;
+import liam.mmu.data.models.Patient;
 
-import java.util.List;
+/**
+ * In-memory set of {@link Manager} entities.
+ */
+public class ManagerSet extends AutoIncrementDbSet<Manager> {
 
-public class ManagerSet extends DbSet<Manager, Integer> {
-    @Override
-    public void add(Manager entity) {
-        if (findById(entity.get_managerId()) != null)
-            throw new IllegalArgumentException("Duplicate entity ID");
-
-        if (Context.Clients.findById(entity.get_clientId()) == null)
-            throw new IllegalArgumentException("Client does not exist");
-
-        objects.add(entity);
+    public ManagerSet() {
+        super("Manager", Manager::getManagerId, Manager::setManagerId);
     }
 
     @Override
-    public List<Manager> getAll() {
-        return objects;
-    }
-
-    @Override
-    public Manager findById(Integer id) {
-        for (Manager manager : objects) {
-            if (manager.get_managerId() == id)
-                return manager;
+    protected void validateBeforeAdd(Manager entity) {
+        if (Context.clients.findById(entity.getClientId()) == null) {
+            throw new IllegalArgumentException("Client ID does not exist");
         }
-
-        return null;
     }
 
     @Override
-    public void remove(Integer id) {
-        objects.removeIf(m -> m.get_managerId() == id);
+    protected void validateBeforeRemove(int id) {
+        for (Patient patient : Context.patients.getAll()) {
+            if (patient.getManagerId() == id) {
+                throw new IllegalStateException("Cannot remove manager with existing patients");
+            }
+        }
     }
 }

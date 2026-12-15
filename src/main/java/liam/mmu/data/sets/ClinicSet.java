@@ -1,37 +1,24 @@
 package liam.mmu.data.sets;
 
-import liam.mmu.data.DbSet;
+import liam.mmu.data.Context;
 import liam.mmu.data.models.Clinic;
+import liam.mmu.data.models.Clinician;
 
-import java.util.List;
+/**
+ * In-memory set of {@link Clinic} entities.
+ */
+public class ClinicSet extends AutoIncrementDbSet<Clinic> {
 
-public class ClinicSet extends DbSet<Clinic, Integer> {
-
-    @Override
-    public List<Clinic> getAll() {
-        return objects;
+    public ClinicSet() {
+        super("Clinic", Clinic::getClinicId, Clinic::setClinicId);
     }
 
     @Override
-    public void add(Clinic entity) {
-        if (findById(entity.get_clinicId()) != null)
-            throw new IllegalArgumentException("Clinic ID already exists");
-
-        objects.add(entity);
-    }
-
-    @Override
-    public Clinic findById(Integer id) {
-        for (Clinic clinic : objects) {
-            if (clinic.get_clinicId() == id)
-                return clinic;
+    protected void validateBeforeRemove(int id) {
+        for (Clinician clinician : Context.clinicians.getAll()) {
+            if (clinician.getClinicId() == id) {
+                throw new IllegalStateException("Cannot remove clinic with existing clinicians");
+            }
         }
-
-        return null;
-    }
-
-    @Override
-    public void remove(Integer id) {
-        objects.removeIf(c -> c.get_clinicId() == id);
     }
 }

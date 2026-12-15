@@ -2,49 +2,74 @@ package models;
 
 import liam.mmu.data.Context;
 import liam.mmu.data.models.Clinic;
+import liam.mmu.data.models.Clinician;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ClinicTests {
+
     @Test
-    @DisplayName("Can add and find a clinic by ID")
+    @DisplayName("Can add and find a clinic with auto-incremented ID")
     public void canAddAndFindClinic() {
-        var clinic = new Clinic(1, "Manchester");
+        var clinic = new Clinic("Manchester");
 
-        Context.Clinics.add(clinic);
+        Context.clinics.add(clinic);
 
-        assertSame(clinic, Context.Clinics.findById(1));
+        assertEquals(1, clinic.getClinicId());
+        assertEquals("Manchester", clinic.getLocation());
+        assertSame(clinic, Context.clinics.findById(1));
     }
 
     @Test
-    @DisplayName("Can not add duplicate clinic IDs")
-    public void duplicateIdTest() {
-        var clinic = new Clinic(1, "Manchester");
+    @DisplayName("Rejects null or blank location on construction and update")
+    public void invalidLocationRejected() {
+        assertThrows(IllegalArgumentException.class, () -> new Clinic(null));
+        assertThrows(IllegalArgumentException.class, () -> new Clinic("   "));
 
-        Context.Clinics.add(clinic);
+        var clinic = new Clinic("Manchester");
+        assertThrows(IllegalArgumentException.class, () -> clinic.setLocation(null));
+        assertThrows(IllegalArgumentException.class, () -> clinic.setLocation(" "));
 
-        assertThrows(IllegalArgumentException.class, () -> Context.Clinics.add(clinic));
+        clinic.setLocation("London");
+        assertEquals("London", clinic.getLocation());
     }
 
     @Test
-    @DisplayName("Removing a clinic removes it from the set")
+    @DisplayName("Cannot add the same already-persisted clinic twice")
+    public void duplicateInstanceRejected() {
+        var clinic = new Clinic("Manchester");
+        Context.clinics.add(clinic);
+
+        assertThrows(IllegalArgumentException.class, () -> Context.clinics.add(clinic));
+    }
+
+    @Test
+    @DisplayName("Removing a clinic with no clinicians removes it from the set")
     public void canRemoveClinic() {
-        Context.Clinics.add(new Clinic(1, "Manchester"));
+        var clinic = new Clinic("Manchester");
+        Context.clinics.add(clinic);
 
-        Context.Clinics.remove(1);
+        Context.clinics.remove(clinic.getClinicId());
 
-        assertNull(Context.Clinics.findById(1));
+        assertNull(Context.clinics.findById(clinic.getClinicId()));
+    }
+
+    @Test
+    @DisplayName("Removing a clinic referenced by a clinician throws IllegalStateException")
+    public void cannotRemoveClinicWithClinicians() {
+        var clinic = new Clinic("Manchester");
+        Context.clinics.add(clinic);
+        Context.clinicians.add(new Clinician(clinic.getClinicId(), "Alice", "Jones"));
+
+        assertThrows(IllegalStateException.class, () -> Context.clinics.remove(clinic.getClinicId()));
+        assertNotNull(Context.clinics.findById(clinic.getClinicId()));
     }
 
     @AfterEach
     void cleanUp() {
-        for (Clinic clinic : new ArrayList<>(Context.Clinics.getAll())) {
-            Context.Clinics.remove(clinic.get_clinicId());
-        }
+        Context.reset();
     }
 }

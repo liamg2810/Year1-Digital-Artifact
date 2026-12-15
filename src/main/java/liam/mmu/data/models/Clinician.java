@@ -1,27 +1,66 @@
 package liam.mmu.data.models;
 
-public class Clinician {
-    private final int _clinicianId;
-    private final int _clinicId;
-    private final String _firstName;
-    private final String _lastName;
+import liam.mmu.data.ValidationHelper;
 
-    public Clinician(int _clinicianId, int _clinicId, String _firstName, String _lastName) {
-        this._clinicianId = _clinicianId;
-        this._clinicId = _clinicId;
-        this._firstName = _firstName;
-        this._lastName = _lastName;
+/**
+ * Represents a clinician assigned to a {@link Clinic}.
+ */
+public class Clinician {
+    private int clinicianId;
+    private int clinicId;
+    private String firstName;
+    private String lastName;
+
+    public Clinician(int clinicId, String firstName, String lastName) {
+        this.clinicId = clinicId;
+        setFirstName(firstName);
+        setLastName(lastName);
+    }
+
+    public int getClinicianId() {
+        return clinicianId;
+    }
+
+    public void setClinicianId(int clinicianId) {
+        if (this.clinicianId != 0) {
+            throw new IllegalStateException("Clinician ID is already assigned");
+        }
+        if (clinicianId <= 0) {
+            throw new IllegalArgumentException("Clinician ID must be positive");
+        }
+        this.clinicianId = clinicianId;
+    }
+
+    public int getClinicId() {
+        return clinicId;
+    }
+
+    public void setClinicId(int clinicId) {
+        this.clinicId = clinicId;
+    }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = ValidationHelper.requireNonBlank(firstName, "First name");
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = ValidationHelper.requireNonBlank(lastName, "Last name");
     }
 
     public String getFullName() {
-        return "%s %s".formatted(_firstName, _lastName);
+        return "%s %s".formatted(firstName, lastName);
     }
 
-    public int get_clinicianId() {
-        return _clinicianId;
-    }
-
-    public int get_clinicId() {
-        return _clinicId;
+    @Override
+    public String toString() {
+        return "Clinician{id=%d, clinicId=%d, name='%s'}".formatted(clinicianId, clinicId, getFullName());
     }
 }

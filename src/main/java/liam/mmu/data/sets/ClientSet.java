@@ -1,37 +1,24 @@
 package liam.mmu.data.sets;
 
-import liam.mmu.data.DbSet;
+import liam.mmu.data.Context;
 import liam.mmu.data.models.Client;
+import liam.mmu.data.models.Manager;
 
-import java.util.List;
+/**
+ * In-memory set of {@link Client} entities.
+ */
+public class ClientSet extends AutoIncrementDbSet<Client> {
 
-public class ClientSet extends DbSet<Client, Integer> {
+    public ClientSet() {
+        super("Client", Client::getClientId, Client::setClientId);
+    }
 
     @Override
-    public Client findById(Integer id) {
-        for (Client client : objects) {
-            if (client.get_clientId() == id)
-                return client;
+    protected void validateBeforeRemove(int id) {
+        for (Manager manager : Context.managers.getAll()) {
+            if (manager.getClientId() == id) {
+                throw new IllegalStateException("Cannot remove client with existing managers");
+            }
         }
-
-        return null;
-    }
-
-    @Override
-    public List<Client> getAll() {
-        return objects;
-    }
-
-    @Override
-    public void add(Client entity) {
-        if (findById(entity.get_clientId()) != null)
-            throw new IllegalArgumentException("Duplicate entity ID");
-
-        objects.add(entity);
-    }
-
-    @Override
-    public void remove(Integer id) {
-        objects.removeIf(c -> c.get_clientId() == id);
     }
 }

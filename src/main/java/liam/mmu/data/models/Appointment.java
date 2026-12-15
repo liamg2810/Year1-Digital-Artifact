@@ -3,38 +3,78 @@ package liam.mmu.data.models;
 import java.time.Duration;
 import java.util.Date;
 
+/**
+ * Represents a scheduled appointment between a {@link Clinician} and a {@link Patient}.
+ */
 public class Appointment {
-    private int _appointmentId;
-    private int _clinicianId;
-    private Date _date;
-    private int _patientId;
-    private Duration _duration;
+    private int appointmentId;
+    private int clinicianId;
+    private Date date;
+    private int patientId;
+    private Duration duration;
 
-    public Appointment(int _appointmentId, int _clinicianId, Date _date, int _patientId, Duration _duration) {
-        this._appointmentId = _appointmentId;
-        this._clinicianId = _clinicianId;
-        this._date = _date;
-        this._patientId = _patientId;
-        this._duration = _duration;
+    public Appointment(int clinicianId, Date date, int patientId, Duration duration) {
+        this.clinicianId = clinicianId;
+        setDate(date);
+        this.patientId = patientId;
+        setDuration(duration);
     }
 
-    public int get_appointmentId() {
-        return _appointmentId;
+    public int getAppointmentId() {
+        return appointmentId;
     }
 
-    public Date get_date() {
-        return _date;
+    public void setAppointmentId(int appointmentId) {
+        if (this.appointmentId != 0) {
+            throw new IllegalStateException("Appointment ID is already assigned");
+        }
+        if (appointmentId <= 0) {
+            throw new IllegalArgumentException("Appointment ID must be positive");
+        }
+        this.appointmentId = appointmentId;
     }
 
-    public int get_clinicianId() {
-        return _clinicianId;
+    public int getClinicianId() {
+        return clinicianId;
     }
 
-    public int get_patientId() {
-        return _patientId;
+    public void setClinicianId(int clinicianId) {
+        this.clinicianId = clinicianId;
     }
 
-    public Duration get_duration() {
-        return _duration;
+    public Date getDate() {
+        return new Date(date.getTime());
+    }
+
+    public void setDate(Date date) {
+        if (date == null) {
+            throw new IllegalArgumentException("Appointment date must not be null");
+        }
+        this.date = new Date(date.getTime());
+    }
+
+    public int getPatientId() {
+        return patientId;
+    }
+
+    public void setPatientId(int patientId) {
+        this.patientId = patientId;
+    }
+
+    public Duration getDuration() {
+        return duration;
+    }
+
+    public void setDuration(Duration duration) {
+        if (duration == null || duration.compareTo(Duration.ZERO) <= 0) {
+            throw new IllegalArgumentException("Appointment duration must be positive");
+        }
+        this.duration = duration;
+    }
+
+    @Override
+    public String toString() {
+        return "Appointment{id=%d, clinicianId=%d, patientId=%d, date=%s, duration=%s}"
+                .formatted(appointmentId, clinicianId, patientId, date, duration);
     }
 }
